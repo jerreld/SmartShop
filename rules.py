@@ -18,7 +18,7 @@ RULES = {
             "exchanges",
             "money back"
         ],
-
+    
         "patterns": [
             r"\breturn(?:s|ing|ed)?\b",
             r"\brefund(?:s|ing|ed)?\b",
@@ -35,7 +35,39 @@ RULES = {
             "is approved. Please have your order number "
             "ready when contacting customer service."
         )
+    },
+    "shipping": {
+        "keywords": [
+            "shipping",
+            "delivery",
+            "shipping cost",
+            "shipping fee",
+            "free shipping",
+            "standard shipping",
+            "express shipping",
+            "shipping time"
+        ],
+
+        "patterns": [
+            r"\bshipp(?:ing|ed)\b",
+            r"\bdeliver(?:y|ies|ed|ing)?\b",
+            r"\bship\b",
+            r"\bhow long\b.*\b(?:arrive|arrival)\b",
+            r"\bshipping\s+(?:cost|fee|rates?)\b",
+            r"\bfree\s+shipping\b",
+            r"\bexpress\s+shipping\b",
+            r"\bstandard\s+shipping\b",
+            r"\bdelivery\s+(?:time|cost|fee)\b"
+        ],
+
+        "response": (
+            "Standard shipping takes 3-5 business days "
+            "and costs $5.99. Standard shipping is free "
+            "on orders of $50 or more. Express shipping "
+            "is also available and takes 1-2 business days."
+        )
     }
+
 }
 
 FALLBACK_RESPONSE = (
