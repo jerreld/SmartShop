@@ -164,6 +164,43 @@ RULES = {
         )
     },
 
+    "store_info": {
+        "keywords": [
+            "contact",
+            "customer support",
+            "customer service",
+            "email address",
+            "phone number",
+            "store location",
+            "payment methods",
+            "about smartshop"
+        ],
+
+        "patterns": [
+            r"\bcontact\b",
+            r"\bcustomer\s+(?:service|support)\b",
+            r"\b(?:email|phone)\s+(?:address|number)\b",
+            r"\b(?:call|email|reach)\s+(?:you|support|customer service)\b",
+            r"\b(?:speak|talk)\s+to\b.*\b(?:person|human|representative|agent)\b",
+            r"\bwhere\b.*\b(?:store|located)\b",
+            r"\b(?:store|physical)\s+location\b",
+            r"\babout\s+(?:smartshop|your store)\b",
+            r"\bpayment\s+(?:methods|options)\b",
+            r"\bwhat\b.*\bpayments?\b.*\baccept\b",
+            r"\b(?:credit|debit)\s+cards?\b"
+        ],
+
+        "response": (
+            "SmartShop is an online retail store. "
+            "We accept major credit and debit cards. "
+            "For additional assistance, please use the "
+            "contact form on our website. Customer service "
+            "is available Monday through Friday, "
+            "9 AM to 6 PM Pacific Time."
+        )
+    },
+
+
 
 
 }
