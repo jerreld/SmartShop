@@ -1,9 +1,19 @@
+"""
+SmartShop - Rule-Based Customer Service Chatbot
+
+Module: chatbot.py
+Purpose: Score each intent in rules.py against the customer's message
+(regex patterns + keywords) and return the matching predefined response.
+"""
+
 import re
-from typing import List, Dict, Optional, Tuple
+from typing import Dict, List, Tuple
+
 from rules import RULES, FALLBACK_RESPONSE
 
+
 class SmartShopChatBot:
-    def __init__(self, pattern_weight: int = 3, 
+    def __init__(self, pattern_weight: int = 3,
                  keyword_weight: int = 2,
                  min_score: int = 1,
                  multi_intent_threshold: float = 0.75):
@@ -13,123 +23,100 @@ class SmartShopChatBot:
         self.keyword_weight = keyword_weight
         self.min_score = min_score
         self.multi_intent_threshold = multi_intent_threshold
-        self.intent_order: List[str] = list(RULES.keys())
-        
-        self.compile_rules = {}
-        for intent, rule_data in RULES.items():
-            patterns = rule_data['patterns']
-            keywords = rule_data.get('keywords', [])
-            self.compile_rules[intent] = {
-                'patterns': re.compile(patterns, re.IGNORECASE),
-                'keywords': keywords
-            }
-            
-    def preprocess_input(self, user_input: str) -> str:
-        # Convert to lowercase and remove punctuation
-        user_input = user_input.lower()
-        user_input = re.sub(r'[^\w\s]', '', user_input)
-        
-        normalized = re.sub(r'\s+', ' ', user_input.strip().lower())
-        alum_spaced = re.sub(r'([a-zA-Z])\s+([a-zA-Z])', r'\1 \2', normalized)
-        alum_normalized = re.sub(r'([a-zA-Z])\s+([a-zA-Z])', r'\1\2', alum_spaced)
-        return user_input, normalized, alum_normalized
 
-    def matched_keyword(self, keyword: str, normalized_input: str, alum_normalized: str) -> bool:
-        escaped_keyword = re.escape(keyword)
-        pattern = re.compile(rf'\b{escaped_keyword}\b', re.IGNORECASE)
-        return bool(pattern.search(normalized_input) or pattern.search(alum_normalized))
-    
-    def score_intent(self, intent: str, user_input: str, normalized_input: str, alum_normalized: str) -> int:
-        scores : Dict[str, int] = {intent: 0 for intent in self.compile_rules}
+        # FIX 1: compile each pattern on its own (re.compile can't take a list)
+        self.compiled_rules = {}
+        for intent, rule_data in RULES.items():
+            self.compiled_rules[intent] = {
+                "patterns": [re.compile(p, re.IGNORECASE) for p in rule_data["patterns"]],
+                "keywords": rule_data.get("keywords", []),
+            }
+
+    def preprocess_input(self, user_input: str) -> str:
+        """Lowercase, remove punctuation, and collapse extra spaces."""
+        text = user_input.lower()
+        text = re.sub(r"[^\w\s]", " ", text)
+        return re.sub(r"\s+", " ", text).strip()
+
+    def matched_keyword(self, keyword: str, text: str) -> bool:
+        """True if the keyword appears as a whole word or phrase."""
+        return re.search(rf"\b{re.escape(keyword)}\b", text) is not None
+
+    def score_intents(self, user_input: str) -> Dict[str, int]:
+        """Give every intent a score based on how many patterns/keywords match."""
+        # FIX 2: keep the results dict and the running score in separate variables
+        scores: Dict[str, int] = {intent: 0 for intent in self.compiled_rules}
         if not user_input or not user_input.strip():
             return scores
-        
-        normalized_txt, alum_txt = self.preprocess_input(user_input)
-        
-        for intent, compiled in self.compile_rules.items():
-            scores = 0
-           
-            for regex in compiled['patterns']:
-                if regex.search(normalized_txt) or regex.search(alum_txt):
-                    scores += self.pattern_weight
-            
-            for kw in compiled['keywords']:
-                if self.matched_keyword(kw, normalized_txt, alum_txt):
-                    scores += self.keyword_weight
-                    
-            scores[intent] = scores
-        return scores        
-    
+
+        text = self.preprocess_input(user_input)
+
+        for intent, compiled in self.compiled_rules.items():
+            score = 0
+            for regex in compiled["patterns"]:
+                if regex.search(text):
+                    score += self.pattern_weight
+            for kw in compiled["keywords"]:
+                if self.matched_keyword(kw, text):
+                    score += self.keyword_weight
+            scores[intent] = score
+
+        return scores
+
     def rank_intents(self, scores: Dict[str, int]) -> List[Tuple[str, int]]:
-        ranked = sorted(scores.items(), key=lambda x: x[1], reverse=True)
-        return ranked               
-                   
-    def classify_intent(self, user_input: str) -> Optional[str]:
-        scores = self.score_intent(user_input, *self.preprocess_input(user_input))
-        ranked_intents = self.rank_intents(scores)
-        
-        if not ranked_intents or ranked_intents[0][1] < self.min_score:
-            return None
-        
-        top_intent, top_score = ranked_intents[0]
-        if len(ranked_intents) > 1:
-            second_score = ranked_intents[1][1]
-            if second_score / top_score >= self.multi_intent_threshold:
-                return None
-        
-        return top_intent, top_score, scores
-    
-    
-    def matched_intent(self, user_input: str) -> Optional[str]:
-        scores = self.score_intent(user_input, *self.preprocess_input(user_input))
-        ranked = [ (intent, score) for intent, score in self.rank_intents(scores) if score >= self.min_score]
-        
+        return sorted(scores.items(), key=lambda x: x[1], reverse=True)
+
+    def matched_intents(self, user_input: str) -> List[Tuple[str, int]]:
+        """Return the top intent plus any others scoring close to it."""
+        ranked = [(intent, score)
+                  for intent, score in self.rank_intents(self.score_intents(user_input))
+                  if score >= self.min_score]
         if not ranked:
             return []
-        
+
         top_score = ranked[0][1]
-        return [ (intent, score)
-                for intent, score in ranked
+        return [(intent, score) for intent, score in ranked
                 if score >= top_score * self.multi_intent_threshold]
-        
-                       
-    def chat(self, user_input: str, allow_multi_intent: bool = True) -> str:
-        if allow_multi_intent:
-            matched_intents = self.matched_intent(user_input)
-            if not matched_intents:
-                return self.fallback_response
-            elif len(matched_intents) == 1:
-                intent, score = matched_intents[0]
-                response = self.get_response(intent)
-                return response
-            else:
-                intents_str = ', '.join([f"{intent} (score: {score})" for intent, score in matched_intents])
-                return f"Multiple intents detected: {intents_str}. Please clarify your request."
-        else:
-            intent_info = self.classify_intent(user_input)
-            if not intent_info:
-                return self.fallback_response
-            intent, score, scores = intent_info
-        response = self.get_response(user_input)
-        return response
-    
-    def run_cli()-> None:
-        bot = SmartShopChatBot()
-        print("Welcome to SmartShop ChatBot! Type 'exit' to quit.")
-        
-        while True: 
-            try:
-                user_message = input("Customer:").strip()
-            except(EOFError, KeyboardInterrupt):
-                print("\nExiting SmartShop ChatBot. Goodbye!")
-                break
-            if user_message.lower() == 'exit':
-                print("Exiting SmartShop ChatBot. Goodbye!")
-                break
-            
-            matched = bot.get_matched_intent(user_message)
-            reply = bot.get_response(user_message)
-            debug_info = ", ".join(f"{name}={pts}" for name, pts in matched.items()) or "fallback"
-            
-            print(f"Bot: {reply} (Debug: {debug_info})")
-            
+
+    # FIX 3: this method was called but never defined
+    def get_response(self, intent: str) -> str:
+        return self.rules.get(intent, {}).get("response", self.fallback_response)
+
+    def chat(self, user_input: str) -> str:
+        """Main entry point used by app.py: message in, reply out."""
+        matches = self.matched_intents(user_input)
+
+        if not matches:
+            return self.fallback_response
+
+        if len(matches) == 1:
+            return self.get_response(matches[0][0])
+
+        # Customer asked about more than one thing: ask them to clarify
+        intents_str = ", ".join(f"{intent} (score: {score})" for intent, score in matches)
+        return f"Multiple intents detected: {intents_str}. Please clarify your request."
+
+
+# FIX 4: moved outside the class so it runs as a normal function
+def run_cli() -> None:
+    bot = SmartShopChatBot()
+    print("Welcome to SmartShop ChatBot! Type 'exit' to quit.")
+
+    while True:
+        try:
+            user_message = input("Customer: ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print("\nExiting SmartShop ChatBot. Goodbye!")
+            break
+
+        if user_message.lower() == "exit":
+            print("Exiting SmartShop ChatBot. Goodbye!")
+            break
+
+        scores = {i: s for i, s in bot.score_intents(user_message).items() if s > 0}
+        debug_info = ", ".join(f"{name}={pts}" for name, pts in scores.items()) or "fallback"
+        print(f"Bot: {bot.chat(user_message)}  (Debug: {debug_info})")
+
+
+if __name__ == "__main__":
+    run_cli()
