@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartShop | Shop Smarter, Save More</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- ===== Top header: logo, search, account, cart ===== -->
+    <header class="site-header">
+        <a href="#" class="logo">Smart<span>Shop</span></a>
+
+        <div class="deliver-to">
+            <span class="small">Deliver to</span>
+            <strong>📍 Fullerton 92831</strong>
+        </div>
+
+        <form class="search-bar" onsubmit="return false;">
+            <select aria-label="Search category">
+                <option>All</option>
+                <option>Electronics</option>
+                <option>Clothing</option>
+                <option>Home</option>
+                <option>Accessories</option>
+            </select>
+            <input type="text" placeholder="Search SmartShop" aria-label="Search">
+            <button type="submit" aria-label="Search">🔍</button>
+        </form>
+
+        <div class="header-links">
+            <a href="#"><span class="small">Hello, sign in</span><strong>Account</strong></a>
+            <a href="#"><span class="small">Returns</span><strong>&amp; Orders</strong></a>
+            <a href="#" class="cart">🛒 <span id="cart-count" class="cart-count">0</span><strong>Cart</strong></a>
+        </div>
+    </header>
+
+    <!-- ===== Category nav ===== -->
+    <nav class="category-nav">
+        <a href="#">☰ All</a>
+        <a href="#">Today's Deals</a>
+        <a href="#">Electronics</a>
+        <a href="#">Clothing</a>
+        <a href="#">Home &amp; Kitchen</a>
+        <a href="#">Accessories</a>
+        <a href="#">Best Sellers</a>
+        <a href="#">Customer Service</a>
+    </nav>
+
+    <main>
+        <!-- ===== Hero banner ===== -->
+        <section class="hero">
+            <div class="hero-text">
+                <span class="hero-tag">Holiday Sale</span>
+                <h1>Up to 40% off<br>gifts for everyone</h1>
+                <p>Free standard shipping on orders over $50. Easy 30-day returns.</p>
+                <a href="#deals" class="btn-primary">Shop deals</a>
+            </div>
+            <div class="hero-art" aria-hidden="true">🎁</div>
+        </section>
+
+        <!-- ===== Category cards ===== -->
+        <section class="card-grid">
+            <div class="cat-card">
+                <h3>Electronics</h3>
+                <div class="cat-img grad-1">🎧</div>
+                <a href="#">Shop now</a>
+            </div>
+            <div class="cat-card">
+                <h3>Clothing</h3>
+                <div class="cat-img grad-2">👕</div>
+                <a href="#">See more</a>
+            </div>
+            <div class="cat-card">
+                <h3>Home &amp; Kitchen</h3>
+                <div class="cat-img grad-3">🛋️</div>
+                <a href="#">Explore</a>
+            </div>
+            <div class="cat-card">
+                <h3>Accessories</h3>
+                <div class="cat-img grad-4">⌚</div>
+                <a href="#">Shop now</a>
+            </div>
+        </section>
+
+        <!-- ===== Today's deals ===== -->
+        <section class="deals" id="deals">
+            <div class="section-head">
+                <h2>Today's Deals</h2>
+                <a href="#">See all deals</a>
+            </div>
+
+            <div class="product-row">
+                <div class="product">
+                    <span class="badge">-30%</span>
+                    <div class="product-img grad-1">🎧</div>
+                    <p class="product-name">Wireless Noise-Canceling Headphones</p>
+                    <p class="stars">★★★★☆ <span>2,341</span></p>
+                    <p class="price"><sup>$</sup>69<sup>99</sup> <s>$99.99</s></p>
+                    <button class="add-to-cart">Add to Cart</button>
+                </div>
+                <div class="product">
+                    <span class="badge">-25%</span>
+                    <div class="product-img grad-4">⌚</div>
+                    <p class="product-name">Smart Fitness Watch with Heart Rate Monitor</p>
+                    <p class="stars">★★★★★ <span>5,102</span></p>
+                    <p class="price"><sup>$</sup>89<sup>99</sup> <s>$119.99</s></p>
+                    <button class="add-to-cart">Add to Cart</button>
+                </div>
+                <div class="product">
+                    <span class="badge">-40%</span>
+                    <div class="product-img grad-2">🧥</div>
+                    <p class="product-name">Men's Lightweight Puffer Jacket</p>
+                    <p class="stars">★★★★☆ <span>874</span></p>
+                    <p class="price"><sup>$</sup>47<sup>99</sup> <s>$79.99</s></p>
+                    <button class="add-to-cart">Add to Cart</button>
+                </div>
+                <div class="product">
+                    <span class="badge">-20%</span>
+                    <div class="product-img grad-3">☕</div>
+                    <p class="product-name">Programmable 12-Cup Coffee Maker</p>
+                    <p class="stars">★★★★☆ <span>1,560</span></p>
+                    <p class="price"><sup>$</sup>39<sup>99</sup> <s>$49.99</s></p>
+                    <button class="add-to-cart">Add to Cart</button>
+                </div>
+                <div class="product">
+                    <span class="badge">-15%</span>
+                    <div class="product-img grad-5">🎒</div>
+                    <p class="product-name">Water-Resistant Laptop Backpack</p>
+                    <p class="stars">★★★★★ <span>3,027</span></p>
+                    <p class="price"><sup>$</sup>33<sup>99</sup> <s>$39.99</s></p>
+                    <button class="add-to-cart">Add to Cart</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== Perks strip ===== -->
+        <section class="perks">
+            <div><span>🚚</span><strong>Free shipping</strong><p>On orders over $50</p></div>
+            <div><span>↩️</span><strong>30-day returns</strong><p>Hassle-free exchanges</p></div>
+            <div><span>🔒</span><strong>Secure checkout</strong><p>Your info stays safe</p></div>
+            <div><span>💬</span><strong>24/7 chat support</strong><p>Ask our assistant anytime</p></div>
+        </section>
+    </main>
+
+    <!-- ===== Footer ===== -->
+    <footer class="site-footer">
+        <a href="#" class="back-to-top">Back to top</a>
+        <div class="footer-cols">
+            <div>
+                <h4>Get to Know Us</h4>
+                <a href="#">About SmartShop</a>
+                <a href="#">Careers</a>
+                <a href="#">Press</a>
+            </div>
+            <div>
+                <h4>Shop With Us</h4>
+                <a href="#">Today's Deals</a>
+                <a href="#">Best Sellers</a>
+                <a href="#">Gift Cards</a>
+            </div>
+            <div>
+                <h4>Let Us Help You</h4>
+                <a href="#">Your Orders</a>
+                <a href="#">Shipping Rates</a>
+                <a href="#">Returns &amp; Exchanges</a>
+            </div>
+            <div>
+                <h4>Contact</h4>
+                <a href="#">support@smartshop.com</a>
+                <a href="#">(555) 123-4567</a>
+            </div>
+        </div>
+        <p class="copyright">© 2026 SmartShop. CPSC AI class project.</p>
+    </footer>
+
+    <!-- ===== Chat widget ===== -->
+    <div id="chat-prompt" class="chat-prompt">
+        <span>Questions? Ask our assistant! 👋</span>
+        <button id="prompt-close" class="prompt-close" aria-label="Dismiss">✕</button>
+    </div>
+
+    <button id="chat-toggle" class="chat-toggle" aria-label="Open chat">💬</button>
+
+    <section id="chat-window" class="chat-window hidden" aria-label="SmartShop customer service chat">
+        <div class="chat-header">
+            <div>
+                <strong>SmartShop Support</strong>
+                <span class="status">● Online</span>
+            </div>
+            <button id="chat-close" class="chat-close" aria-label="Close chat">✕</button>
+        </div>
+
+        <div id="chat-messages" class="chat-messages" aria-live="polite">
+            <div class="message bot">Hi! I'm the SmartShop assistant. Ask me about shipping, returns, orders, products, or store hours.</div>
+        </div>
+
+        <div class="quick-replies">
+            <button class="quick" data-q="What is your return policy?">Returns</button>
+            <button class="quick" data-q="How much is shipping?">Shipping</button>
+            <button class="quick" data-q="Where is my order?">Orders</button>
+            <button class="quick" data-q="What are your store hours?">Hours</button>
+        </div>
+
+        <form id="chat-form" class="chat-input">
+            <input id="user-input" type="text" placeholder="Type your question..." autocomplete="off" required>
+            <button type="submit">Send</button>
+        </form>
+    </section>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
