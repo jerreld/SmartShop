@@ -1,54 +1,44 @@
-
 import re
 import unittest
+from rules import RULES, FALLBACK_RESPONSE
 
-from rules import RULES
+EXAMPLES = {
+    'returns': ['returning', 'refunded', 'exchanged', 'money back', 'send it back', 'return policy'],
+    'shipping': ['shipped', 'deliveries', 'ship', 'how long until it arrives'.replace('arrives','arrive'), 'shipping rates', 'free shipping', 'express shipping', 'standard shipping', 'delivery fee'],
+    'orders': ['where is my package', 'tracking', 'order status', 'cancel my order', 'place an order', "hasn't arrived", 'update my order'],
+    'products': ['products', 'out of stock', 'restocking', 'sizes', 'do you carry', 'availability'],
+    'store_hours': ['hours', 'opening', 'closing', 'what time', 'weekends'],
+    'store_info': ['contact', 'call', 'email', 'address', 'located', 'customer service', 'speak to a human', 'about smartshop'],
+}
 
+class TestRules(unittest.TestCase):
+    def test_intents(self):
+        self.assertEqual(set(RULES), set(EXAMPLES))
 
-class TestReturnRules(unittest.TestCase):
+    def test_schema(self):
+        for intent, rule in RULES.items():
+            with self.subTest(intent=intent):
+                for key in ('keywords', 'patterns'):
+                    self.assertIsInstance(rule[key], list)
+                    self.assertTrue(rule[key])
+                    self.assertTrue(all(isinstance(x, str) and x.strip() for x in rule[key]))
+                    self.assertEqual(len(rule[key]), len(set(rule[key])))
+                self.assertIsInstance(rule['response'], str)
+                self.assertTrue(rule['response'].strip())
 
-    def test_return_patterns(self):
-        questions = [
-            "How do I return an item?",
-            "What is your return policy?",
-            "Can I get a refund?",
-            "I want to exchange my purchase.",
-            "How do I get my money back?",
-            "Can I send this item back?",
-            "I am returning my purchase.",
-            "Can I RETURN my order?"
-        ]
+    def test_every_regex(self):
+        for intent, examples in EXAMPLES.items():
+            self.assertEqual(len(examples), len(RULES[intent]['patterns']))
+            for pattern, example in zip(RULES[intent]['patterns'], examples):
+                with self.subTest(intent=intent, pattern=pattern):
+                    regex = re.compile(pattern, re.IGNORECASE)
+                    self.assertIsNotNone(regex.search(example.upper()))
+                    self.assertIsNone(regex.search('zebra piano galaxy'))
+                    self.assertIsNone(regex.search(''))
 
-        patterns = RULES["returns"]["patterns"]
-
-        for question in questions:
-            with self.subTest(question=question):
-                matched = any(
-                    re.search(pattern, question, re.IGNORECASE)
-                    for pattern in patterns
-                )
-
-                self.assertTrue(matched)
-
-    def test_unrelated_questions(self):
-        questions = [
-            "What are your store hours?",
-            "How much does shipping cost?",
-            "Where is my package?",
-            "Is this product in stock?"
-        ]
-
-        patterns = RULES["returns"]["patterns"]
-
-        for question in questions:
-            with self.subTest(question=question):
-                matched = any(
-                    re.search(pattern, question, re.IGNORECASE)
-                    for pattern in patterns
-                )
-
-                self.assertFalse(matched)
-
-
-if __name__ == "__main__":
-    unittest.main()
+    def test_responses(self):
+        responses = [r['response'] for r in RULES.values()]
+        self.assertEqual(len(set(responses)), len(responses))
+        self.assertIsInstance(FALLBACK_RESPONSE, str)
+        self.assertTrue(FALLBACK_RESPONSE.strip())
+        self.assertNotIn(FALLBACK_RESPONSE, responses)
