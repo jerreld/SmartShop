@@ -68,6 +68,7 @@ This also prints each topic's score after every reply, which shows how the chatb
 
 ```
 python -m unittest discover -s tests
+discover -s tests
 ```
 
 
