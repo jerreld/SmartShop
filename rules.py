@@ -66,6 +66,122 @@ RULES = {
             "on orders of $50 or more. Express shipping "
             "is also available and takes 1-2 business days."
         )
+    },
+
+    "orders": {
+        "keywords": [
+            "order status",
+            "track",
+            "tracking",
+            "tracking number",
+            "package",
+            "cancel",
+            "my order",
+            "place an order"
+        ],
+
+        "patterns": [
+            r"\bwhere\b.*\b(?:order|package)\b",
+            r"\btrack(?:ing|ed)?\b",
+            r"\border\s+status\b",
+            r"\bcancel(?:l?ing|l?ed)?\b.*\border\b",
+            r"\b(?:place|make)\b.*\border\b",
+            r"\bhasn'?t\s+(?:arrived|come)\b",
+            r"\b(?:change|update)\b.*\border\b"
+        ],
+
+        "response": (
+            "You can check your order status anytime by "
+            "logging into your account and selecting "
+            "'My Orders.' A tracking number is emailed "
+            "once your order ships. Orders can be changed "
+            "or canceled within 1 hour of being placed."
+        )
+    },
+
+    "products": {
+        "keywords": [
+            "product",
+            "products",
+            "in stock",
+            "out of stock",
+            "restock",
+            "size",
+            "sizes",
+            "sell"
+        ],
+
+        "patterns": [
+            r"\bproducts?\b",
+            r"\b(?:in|out\s+of)\s+stock\b",
+            r"\brestock(?:ed|ing)?\b",
+            r"\bsizes?\b",
+            r"\bdo\s+you\s+(?:sell|have|carry)\b",
+            r"\bavailab(?:le|ility)\b"
+        ],
+
+        "response": (
+            "We carry clothing, accessories, electronics, "
+            "and home goods. Each product page shows "
+            "current stock, sizes, and colors. If an item "
+            "is out of stock, click 'Notify Me' to get an "
+            "email when it's back."
+        )
+    },
+
+    "store_hours": {
+        "keywords": [
+            "hours",
+            "store hours",
+            "open",
+            "close",
+            "closed",
+            "holiday hours"
+        ],
+
+        "patterns": [
+            r"\bhours?\b",
+            r"\bopen(?:s|ing)?\b",
+            r"\bclos(?:e|es|ed|ing)\b",
+            r"\bwhat\s+time\b",
+            r"\bweekends?\b"
+        ],
+
+        "response": (
+            "Our customer service team is available "
+            "Monday-Friday 9 AM-8 PM and Saturday-Sunday "
+            "10 AM-6 PM (Pacific Time). Our online store "
+            "is open 24/7."
+        )
+    },
+
+    "store_info": {
+        "keywords": [
+            "contact",
+            "phone",
+            "email",
+            "address",
+            "location",
+            "customer service",
+            "about"
+        ],
+
+        "patterns": [
+            r"\bcontact\b",
+            r"\b(?:phone|call)\b",
+            r"\be-?mail\b",
+            r"\baddress\b",
+            r"\blocat(?:ed|ion)\b",
+            r"\bcustomer\s+service\b",
+            r"\b(?:talk|speak)\b.*\b(?:person|human|someone|agent)\b",
+            r"\babout\b.*\b(?:store|smartshop|company)\b"
+        ],
+
+        "response": (
+            "SmartShop is an online store offering quality "
+            "products at great prices. You can reach us at "
+            "support@smartshop.com or (555) 123-4567."
+        )
     }
 
 }
